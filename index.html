@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Bowl - Complete Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 5px;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            padding: 10px 20px;
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        nav button:hover {
+            background: #ff5252;
+        }
+
+        nav button.active {
+            background: #51cf66;
+        }
+
+        /* Screen Container */
+        .screen {
+            display: none;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .screen.active {
+            display: block;
+            animation: slideIn 0.3s ease-in;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home Screen */
+        #homeScreen {
+            text-align: center;
+        }
+
+        .title {
+            font-size: 60px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            color: #51cf66;
+        }
+
+        .team-info {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .stats-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-large {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            background: #51cf66;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-large:hover {
+            background: #40c057;
+        }
+
+        /* Game Screen */
+        #gameScreen {
+            position: relative;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #1a3a1a;
+        }
+
+        #gameUI {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            color: #fff;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score-item {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .game-status {
+            text-align: center;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+
+        .game-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #ff5252;
+        }
+
+        /* Roster Screen */
+        .roster-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .player-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #51cf66;
+        }
+
+        .player-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #51cf66;
+        }
+
+        .player-stat {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .stat-label {
+            opacity: 0.8;
+        }
+
+        .stat-val {
+            font-weight: bold;
+        }
+
+        /* Draft Screen */
+        .draft-container {
+            margin-top: 20px;
+        }
+
+        .draft-info {
+            background: rgba(100, 200, 255, 0.2);
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .draft-player {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .draft-player-info h4 {
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .draft-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .draft-btn {
+            padding: 8px 15px;
+            font-size: 14px;
+            background: #51cf66;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .draft-btn:hover {
+            background: #40c057;
+        }
+
+        .draft-btn.skip {
+            background: #ff6b6b;
+            color: #fff;
+        }
+
+        .draft-btn.skip:hover {
+            background: #ff5252;
+        }
+
+        /* Season End Screen */
+        .season-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .season-stat {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .season-stat h3 {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .season-stat .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #51cf66;
+        }
+
+        /* Trade Screen */
+        .trade-container {
+            margin-top: 20px;
+        }
+
+        .trade-offer {
+            background: rgba(100, 200, 255, 0.2);
+            padding: 20px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #51cf66;
+        }
+
+        .trade-offer h3 {
+            margin-bottom: 10px;
+            color: #51cf66;
+        }
+
+        .trade-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .accept-btn {
+            padding: 8px 15px;
+            background: #51cf66;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .decline-btn {
+            padding: 8px 15px;
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .scroll-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        h2 {
+            color: #51cf66;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        h3 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav id="navigation">
+            <button class="nav-btn active" data-screen="homeScreen">Home</button>
+            <button class="nav-btn" data-screen="gameScreen">Play Game</button>
+            <button class="nav-btn" data-screen="rosterScreen">Roster</button>
+            <button class="nav-btn" data-screen="statsScreen">Stats</button>
+            <button class="nav-btn" data-screen="tradeScreen">Trades</button>
+        </nav>
+
+        <!-- HOME SCREEN -->
+        <div id="homeScreen" class="screen active">
+            <div class="title">RETRO BOWL</div>
+            <div class="team-info" id="teamInfo">Team: <span id="teamName">New Retros</span></div>
+            <div class="team-info" id="seasonInfo">Season: <span id="seasonYear">1</span></div>
+            
+            <div class="stats-display">
+                <div class="stat-box">
+                    <div class="stat-label">Wins</div>
+                    <div class="stat-value" id="homeWins">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Losses</div>
+                    <div class="stat-value" id="homeLosses">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Points For</div>
+                    <div class="stat-value" id="homePointsFor">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Points Against</div>
+                    <div class="stat-value" id="homePointsAgainst">0</div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-large" onclick="startNewGame()">START NEW GAME</button>
+                <button class="btn-large" onclick="continueGame()">CONTINUE</button>
+            </div>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="gameScreen" class="screen">
+            <div id="gameContainer">
+                <canvas id="gameCanvas"></canvas>
+                <div id="gameUI">
+                    <div class="score-board">
+                        <div class="score-item">Q: <span id="gameQuarter">1</span>/4</div>
+                        <div class="score-item">Score: <span id="gameScore">0</span></div>
+                        <div class="score-item">Down: <span id="gameDown">1</span>/4</div>
+                        <div class="score-item">Yards: <span id="gameYards">0</span></div>
+                    </div>
+                    <div class="game-status" id="gameStatus">Click PLAY to Start</div>
+                </div>
+                <div class="game-controls">
+                    <button onclick="toggleGame()">PLAY</button>
+                    <button onclick="goToScreen('homeScreen')">HOME</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROSTER SCREEN -->
+        <div id="rosterScreen" class="screen">
+            <h2>Team Roster</h2>
+            <div class="scroll-container">
+                <div class="roster-container" id="rosterContainer"></div>
+            </div>
+        </div>
+
+        <!-- STATS SCREEN -->
+        <div id="statsScreen" class="screen">
+            <h2>Season Statistics</h2>
+            <div class="scroll-container" id="statsContainer">
+                <div class="season-stats" id="seasonStats"></div>
+            </div>
+        </div>
+
+        <!-- TRADE SCREEN -->
+        <div id="tradeScreen" class="screen">
+            <h2>Trade Offers</h2>
+            <div class="scroll-container">
+                <div class="trade-container" id="tradeContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GAME STATE =====
+        let gameState = {
+            teamName: 'New Retros',
+            season: 1,
+            week: 1,
+            wins: 0,
+            losses: 0,
+            pointsFor: 0,
+            pointsAgainst: 0,
+            gameRunning: false,
+            gameStarted: false,
+            lastGameScore: 0,
+            lastGameOpponentScore: 0,
+            gameSchedule: []
+        };
+
+        let teamRoster = [];
+        let tradeOffers = [];
+
+        // ===== PLAYER CLASS =====
+        class Player {
+            constructor(name, position, overall, age = 25) {
+                this.name = name;
+                this.position = position;
+                this.overall = overall;
+                this.age = age;
+                this.tackles = 0;
+                this.sacks = 0;
+                this.interceptions = 0;
+                this.passingYards = 0;
+                this.touchdowns = 0;
+                this.rushingYards = 0;
+                this.receptions = 0;
+                this.receivingYards = 0;
+                this.stamina = 100;
+                this.morale = 100;
+                this.contract = 3;
+            }
+
+            getStats() {
+                switch(this.position) {
+                    case 'QB':
+                        return { 'Passing Yards': this.passingYards, 'Touchdowns': this.touchdowns, 'Overall': this.overall };
+                    case 'RB':
+                        return { 'Rushing Yards': this.rushingYards, 'Receptions': this.receptions, 'Overall': this.overall };
+                    case 'WR':
+                        return { 'Receptions': this.receptions, 'Receiving Yards': this.receivingYards, 'Overall': this.overall };
+                    case 'DEF':
+                        return { 'Tackles': this.tackles, 'Sacks': this.sacks, 'Overall': this.overall };
+                    default:
+                        return { 'Overall': this.overall };
+                }
+            }
+        }
+
+        // ===== INITIALIZE ROSTER =====
+        function initializeRoster() {
+            const positions = ['QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'TE', 'OL', 'OL', 'OL', 'DEF', 'DEF', 'DEF', 'DEF', 'DEF'];
+            const firstNames = ['John', 'James', 'Michael', 'David', 'Robert', 'William', 'Richard', 'Thomas', 'Charles', 'Daniel', 'Matthew', 'Anthony', 'Mark', 'Joseph', 'Steven'];
+            const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson'];
+
+            teamRoster = [];
+            for (let i = 0; i < positions.length; i++) {
+                const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+                const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+                const overall = 70 + Math.floor(Math.random() * 20);
+                teamRoster.push(new Player(`${firstName} ${lastName}`, positions[i], overall));
+            }
+        }
+
+        // ===== NAVIGATION =====
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-screen="${screenId}"]`).classList.add('active');
+
+            if (screenId === 'rosterScreen') displayRoster();
+            if (screenId === 'statsScreen') displayStats();
+            if (screenId === 'tradeScreen') displayTrades();
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => goToScreen(btn.dataset.screen));
+        });
+
+        // ===== DISPLAY ROSTER =====
+        function displayRoster() {
+            const rosterContainer = document.getElementById('rosterContainer');
+            rosterContainer.innerHTML = '';
+            
+            teamRoster.forEach(player => {
+                const stats = player.getStats();
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.innerHTML = `
+                    <div class="player-name">#${teamRoster.indexOf(player) + 1} ${player.name}</div>
+                    <div class="player-stat">
+                        <span class="stat-label">Position:</span>
+                        <span class="stat-val">${player.position}</span>
+                    </div>
+                    <div class="player-stat">
+                        <span class="stat-label">Overall:</span>
+                        <span class="stat-val">${player.overall}</span>
+                    </div>
+                    <div class="player-stat">
+                        <span class="stat-label">Age:</span>
+                        <span class="stat-val">${player.age}</span>
+                    </div>
+                    <div class="player-stat">
+                        <span class="stat-label">Contract:</span>
+                        <span class="stat-val">${player.contract} yrs</span>
+                    </div>
+                    <div class="player-stat">
+                        <span class="stat-label">Morale:</span>
+                        <span class="stat-val">${player.morale}%</span>
+                    </div>
+                    ${Object.entries(stats).map(([key, val]) => 
+                        `<div class="player-stat"><span class="stat-label">${key}:</span><span class="stat-val">${val}</span></div>`
+                    ).join('')}
+                `;
+                rosterContainer.appendChild(card);
+            });
+        }
+
+        // ===== DISPLAY STATS =====
+        function displayStats() {
+            const statsContainer = document.getElementById('seasonStats');
+            statsContainer.innerHTML = `
+                <div class="season-stat">
+                    <h3>Wins</h3>
+                    <div class="value">${gameState.wins}</div>
+                </div>
+                <div class="season-stat">
+                    <h3>Losses</h3>
+                    <div class="value">${gameState.losses}</div>
+                </div>
+                <div class="season-stat">
+                    <h3>Points For</h3>
+                    <div class="value">${gameState.pointsFor}</div>
+                </div>
+                <div class="season-stat">
+                    <h3>Points Against</h3>
+                    <div class="value">${gameState.pointsAgainst}</div>
+                </div>
+                <div class="season-stat">
+                    <h3>Win %</h3>
+                    <div class="value">${gameState.wins + gameState.losses > 0 ? ((gameState.wins / (gameState.wins + gameState.losses)) * 100).toFixed(1) : 0}%</div>
+                </div>
+                <div class="season-stat">
+                    <h3>Avg Points</h3>
+                    <div class="value">${gameState.wins + gameState.losses > 0 ? (gameState.pointsFor / (gameState.wins + gameState.losses)).toFixed(1) : 0}</div>
+                </div>
+            `;
+        }
+
+        // ===== DRAFT SYSTEM =====
+        function generateDraftPool() {
+            const draftPool = [];
+            const positions = ['QB', 'RB', 'WR', 'TE', 'OL', 'DEF'];
+            const firstNames = ['James', 'Michael', 'David', 'Robert', 'William', 'Richard', 'Thomas'];
+            const lastNames = ['Thompson', 'Harris', 'Young', 'King', 'Wright', 'Lopez', 'Hill'];
+
+            for (let i = 0; i < 20; i++) {
+                const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+                const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+                const position = positions[Math.floor(Math.random() * positions.length)];
+                const overall = 60 + Math.floor(Math.random() * 25);
+                draftPool.push(new Player(`${firstName} ${lastName}`, position, overall, 22));
+            }
+            return draftPool;
+        }
+
+        function showDraftScreen() {
+            goToScreen('homeScreen');
+            const draftPool = generateDraftPool();
+            let draftIndex = 0;
+
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.9);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+            `;
+
+            function showDraftPick() {
+                if (draftIndex >= 5) {
+                    modal.remove();
+                    endSeason();
+                    return;
+                }
+
+                const player = draftPool[draftIndex];
+                modal.innerHTML = `
+                    <div style="background: rgba(100, 150, 255, 0.9); padding: 40px; border-radius: 10px; max-width: 400px; text-align: center; color: white;">
+                        <h2 style="margin-bottom: 20px;">DRAFT PICK ${draftIndex + 1}</h2>
+                        <div style="font-size: 24px; margin: 15px 0; color: #51cf66;">${player.name}</div>
+                        <div style="font-size: 18px; margin: 10px 0;">Position: ${player.position}</div>
+                        <div style="font-size: 18px; margin: 10px 0;">Overall: ${player.overall}</div>
+                        <div style="display: flex; gap: 10px; margin-top: 30px; justify-content: center;">
+                            <button onclick="selectDraftPick()" style="padding: 10px 30px; background: #51cf66; color: black; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px;">SELECT</button>
+                            <button onclick="skipDraftPick()" style="padding: 10px 30px; background: #ff6b6b; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px;">SKIP</button>
+                        </div>
+                    </div>
+                `;
+
+                window.selectDraftPick = () => {
+                    teamRoster.push(player);
+                    draftIndex++;
+                    showDraftPick();
+                };
+
+                window.skipDraftPick = () => {
+                    draftIndex++;
+                    showDraftPick();
+                };
+            }
+
+            document.body.appendChild(modal);
+            showDraftPick();
+        }
+
+        // ===== TRADES SYSTEM =====
+        function generateTradeOffers() {
+            tradeOffers = [];
+            for (let i = 0; i < 3; i++) {
+                const player = teamRoster[Math.floor(Math.random() * teamRoster.length)];
+                tradeOffers.push({
+                    playerName: player.name,
+                    position: player.position,
+                    draftPick: `Round ${Math.floor(Math.random() * 3) + 1}`
+                });
+            }
+        }
+
+        function displayTrades() {
+            const tradeContainer = document.getElementById('tradeContainer');
+            tradeContainer.innerHTML = '';
+
+            if (tradeOffers.length === 0) {
+                tradeContainer.innerHTML = '<p>No trade offers available this week.</p>';
+                return;
+            }
+
+            tradeOffers.forEach((offer, index) => {
+                const tradeDiv = document.createElement('div');
+                tradeDiv.className = 'trade-offer';
+                tradeDiv.innerHTML = `
+                    <h3>Trade Offer ${index + 1}</h3>
+                    <p>Receive: ${offer.playerName} (${offer.position})</p>
+                    <p>Give: ${offer.draftPick}</p>
+                    <div class="trade-buttons">
+                        <button class="accept-btn" onclick="acceptTrade(${index})">ACCEPT</button>
+                        <button class="decline-btn" onclick="declineTrade(${index})">DECLINE</button>
+                    </div>
+                `;
+                tradeContainer.appendChild(tradeDiv);
+            });
+        }
+
+        window.acceptTrade = (index) => {
+            const offer = tradeOffers[index];
+            const playerIndex = teamRoster.findIndex(p => p.name === offer.playerName);
+            if (playerIndex !== -1) {
+                teamRoster.splice(playerIndex, 1);
+                console.log(`Accepted trade: ${offer.playerName} traded away`);
+            }
+            tradeOffers.splice(index, 1);
+            displayTrades();
+        };
+
+        window.declineTrade = (index) => {
+            tradeOffers.splice(index, 1);
+            displayTrades();
+        };
+
+        // ===== GAME ENGINE =====
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 900;
+        canvas.height = 600;
+
+        let gameVariables = {
+            running: false,
+            started: false,
+            score: 0,
+            opponentScore: 0,
+            quarter: 1,
+            down: 1,
+            yards: 0,
+            yardLine: 20,
+            gameTime: 0,
+            frameCount: 0
+        };
+
+        const player = {
+            x: 100,
+            y: 300,
+            width: 30,
+            height: 40,
+            vx: 0,
+            vy: 0,
+            speed: 5,
+            jumping: false,
+            jumpPower: 12
+        };
+
+        const ball = {
+            x: 150,
+            y: 250,
+            width: 12,
+            height: 8,
+            vx: 0,
+            vy: 0,
+            gravity: 0.4,
+            thrown: false
+        };
+
+        let defenders = [];
+
+        function initGameEngine() {
+            gameVariables.score = 0;
+            gameVariables.opponentScore = 0;
+            gameVariables.quarter = 1;
+            gameVariables.down = 1;
+            gameVariables.yards = 0;
+            gameVariables.yardLine = 20;
+            gameVariables.gameTime = 0;
+            gameVariables.frameCount = 0;
+            player.x = 100;
+            player.y = 300;
+            player.vx = 0;
+            player.vy = 0;
+            ball.x = 150;
+            ball.y = 250;
+            ball.vx = 0;
+            ball.vy = 0;
+            ball.thrown = false;
+            defenders = generateDefenders();
+            updateGameUI();
+        }
+
+        function generateDefenders() {
+            let defs = [];
+            for (let i = 0; i < 3 + Math.floor(gameVariables.quarter * 0.5); i++) {
+                defs.push({
+                    x: 400 + i * 100,
+                    y: Math.random() * 400 + 100,
+                    width: 25,
+                    height: 35,
+                    vx: -2 - gameVariables.quarter * 0.5,
+                    vy: (Math.random() - 0.5) * 2
+                });
+            }
+            return defs;
+        }
+
+        function updateGameUI() {
+            document.getElementById('gameQuarter').textContent = gameVariables.quarter;
+            document.getElementById('gameScore').textContent = gameVariables.score;
+            document.getElementById('gameDown').textContent = gameVariables.down;
+            document.getElementById('gameYards').textContent = gameVariables.yards;
+        }
+
+        function drawField() {
+            ctx.fillStyle = '#2d5a2d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = 'rgba(0, 100, 200, 0.2)';
+            ctx.fillRect(0, 0, 50, canvas.height);
+            ctx.fillStyle = 'rgba(200, 0, 0, 0.2)';
+            ctx.fillRect(canvas.width - 50, 0, 50, canvas.height);
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = '#FF6B6B';
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.fillStyle = '#FFF';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('1', player.x + player.width / 2, player.y + 25);
+        }
+
+        function drawBall() {
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.ellipse(ball.x, ball.y, ball.width, ball.height, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawDefenders() {
+            defenders.forEach(def => {
+                ctx.fillStyle = '#4472CA';
+                ctx.fillRect(def.x, def.y, def.width, def.height);
+            });
+        }
+
+        function updatePlayer() {
+            const keys = window.keysPressed || {};
+            if (keys['ArrowLeft'] || keys['a']) player.vx = -player.speed;
+            else if (keys['ArrowRight'] || keys['d']) player.vx = player.speed;
+            else player.vx *= 0.8;
+
+            if ((keys['ArrowUp'] || keys['w'] || keys[' ']) && !player.jumping) {
+                player.jumping = true;
+                player.vy = -player.jumpPower;
+            }
+
+            player.vy += 0.5;
+            player.y += player.vy;
+
+            if (player.y + player.height >= canvas.height - 100) {
+                player.y = canvas.height - 100 - player.height;
+                player.vy = 0;
+                player.jumping = false;
+            }
+
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+
+            player.x += player.vx;
+        }
+
+        function updateBall() {
+            if (ball.thrown) {
+                ball.vy += ball.gravity;
+                ball.x += ball.vx;
+                ball.y += ball.vy;
+
+                if (ball.y + ball.height >= canvas.height - 100) {
+                    ball.thrown = false;
+                    ball.x = player.x + 20;
+                    ball.y = player.y - 20;
+                }
+                if (ball.x > canvas.width) {
+                    ball.thrown = false;
+                    ball.x = player.x + 20;
+                    ball.y = player.y - 20;
+                }
+            } else {
+                ball.x = player.x + 20;
+                ball.y = player.y - 20;
+            }
+
+            if (gameVariables.frameCount % 30 === 0 && gameVariables.running && ball.thrown === false) {
+                ball.vx = 6;
+                ball.vy = -5;
+                ball.thrown = true;
+            }
+        }
+
+        function updateDefenders() {
+            defenders.forEach(def => {
+                def.x += def.vx;
+                def.y += def.vy;
+
+                if (def.y < 0 || def.y + def.height > canvas.height - 100) {
+                    def.vy *= -1;
+                }
+
+                if (def.x < -50) {
+                    def.x = canvas.width + 50;
+                    def.y = Math.random() * 400 + 100;
+                }
+            });
+        }
+
+        function checkCollisions() {
+            defenders.forEach(def => {
+                if (player.x < def.x + def.width &&
+                    player.x + player.width > def.x &&
+                    player.y < def.y + def.height &&
+                    player.y + player.height > def.y) {
+                    gameVariables.down++;
+                    if (gameVariables.down > 4) turnover();
+                }
+            });
+
+            defenders.forEach(def => {
+                if (ball.x < def.x + def.width &&
+                    ball.x + ball.width > def.x &&
+                    ball.y < def.y + def.height &&
+                    ball.y + ball.height > def.y) {
+                    ball.thrown = false;
+                    ball.vx = 0;
+                    ball.vy = 0;
+                }
+            });
+
+            if (player.x + player.width > canvas.width - 50) {
+                gameVariables.score += 6;
+                gameVariables.yards += (100 - gameVariables.yardLine);
+                gameVariables.yardLine = 20;
+                gameVariables.down = 1;
+                player.x = 100;
+                player.y = 300;
+                ball.thrown = false;
+                updateGameUI();
+            }
+        }
+
+        function turnover() {
+            gameVariables.down = 1;
+            gameVariables.yardLine = 100 - gameVariables.yardLine;
+            player.x = 100;
+            player.y = 300;
+            defenders = generateDefenders();
+        }
+
+        function gameLoop() {
+            gameVariables.frameCount++;
+
+            drawField();
+            drawPlayer();
+            drawBall();
+            drawDefenders();
+
+            if (gameVariables.running) {
+                updatePlayer();
+                updateBall();
+                updateDefenders();
+                checkCollisions();
+
+                gameVariables.gameTime++;
+                if (gameVariables.gameTime >= 1800) {
+                    gameVariables.quarter++;
+                    gameVariables.gameTime = 0;
+                    if (gameVariables.quarter > 4) {
+                        endGame();
+                    } else {
+                        defenders = generateDefenders();
+                    }
+                }
+
+                updateGameUI();
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function toggleGame() {
+            if (!gameVariables.started) {
+                gameVariables.started = true;
+                gameVariables.running = true;
+                initGameEngine();
+                document.getElementById('gameStatus').textContent = 'Game Running! Use Arrow Keys or WASD to Move';
+            } else {
+                gameVariables.running = !gameVariables.running;
+                document.getElementById('gameStatus').textContent = gameVariables.running ? 'Game Running!' : 'Game Paused';
+            }
+        }
+
+        function endGame() {
+            gameVariables.running = false;
+            gameState.lastGameScore = gameVariables.score;
+            gameState.lastGameOpponentScore = Math.floor(Math.random() * (gameVariables.score + 20));
+            
+            if (gameState.lastGameScore > gameState.lastGameOpponentScore) {
+                gameState.wins++;
+            } else {
+                gameState.losses++;
+            }
+            gameState.pointsFor += gameState.lastGameScore;
+            gameState.pointsAgainst += gameState.lastGameOpponentScore;
+            gameState.week++;
+
+            updateHomeScreen();
+            document.getElementById('gameStatus').textContent = `Game Over! You: ${gameState.lastGameScore} | Opponent: ${gameState.lastGameOpponentScore}`;
+        }
+
+        function endSeason() {
+            gameState.season++;
+            gameState.week = 1;
+            initializeRoster();
+            generateTradeOffers();
+            updateHomeScreen();
+            goToScreen('homeScreen');
+            alert(`Season ${gameState.season - 1} Complete!\nWins: ${gameState.wins} | Losses: ${gameState.losses}\nReady for Season ${gameState.season}!`);
+        }
+
+        function updateHomeScreen() {
+            document.getElementById('homeWins').textContent = gameState.wins;
+            document.getElementById('homeLosses').textContent = gameState.losses;
+            document.getElementById('homePointsFor').textContent = gameState.pointsFor;
+            document.getElementById('homePointsAgainst').textContent = gameState.pointsAgainst;
+            document.getElementById('seasonYear').textContent = gameState.season;
+            document.getElementById('teamName').textContent = gameState.teamName;
+        }
+
+        function startNewGame() {
+            gameState.wins = 0;
+            gameState.losses = 0;
+            gameState.pointsFor = 0;
+            gameState.pointsAgainst = 0;
+            gameState.season = 1;
+            gameState.week = 1;
+            initializeRoster();
+            generateTradeOffers();
+            updateHomeScreen();
+            goToScreen('gameScreen');
+        }
+
+        function continueGame() {
+            updateHomeScreen();
+            goToScreen('gameScreen');
+        }
+
+        // Keyboard tracking
+        window.keysPressed = {};
+        document.addEventListener('keydown', (e) => {
+            window.keysPressed[e.key] = true;
+            if (e.key === ' ') e.preventDefault();
+        });
+        document.addEventListener('keyup', (e) => {
+            window.keysPressed[e.key] = false;
+        });
+
+        // Initialize
+        initializeRoster();
+        generateTradeOffers();
+        updateHomeScreen();
+        gameLoop();
+
+        // Weekly trade offers
+        setInterval(() => {
+            if (gameState.season > 0) generateTradeOffers();
+        }, 60000);
+    </script>
+</body>
+</html>
